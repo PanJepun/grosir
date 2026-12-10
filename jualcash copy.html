@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jual Cash - Beb</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
+body{background:#EEF2F7;padding:8px;color:#1E293B;font-size:12px;}
+/* BEB, CARD - JANGAN LEBAR BEB, MANIS BEB! */
+.card{background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(15,23,42,.08);padding:9px 10px;max-width:920px;margin:0 auto;}
+/* BEB, GRID - KIRI LEBIH GEDE DIKIT, KANAN RAMPING BEB! */
+.form-grid{display:grid;grid-template-columns:1.25fr 0.95fr;gap:10px 14px;}
+.row{display:grid;grid-template-columns:78px 1fr;gap:6px;align-items:center;min-height:24px;}
+.row label{font-size:11px;font-weight:700;color:#334155;text-align:right;white-space:nowrap;}
+.row input,.row select{width:100%;height:22px;border:1.5px solid #CBD5E1;border-radius:5px;padding:3px 6px;font-size:12px;font-weight:600;outline:none;background:#F8FAFC;color:#0F172A;}
+.row input:focus{border-color:#3B82F6;background:#fff;box-shadow:0 0 0 3px #DBEAFE;}
+.row .uang{text-align:right;font-weight:800;}
+/* BEB, KODE BARANG - 3 KOTAK MANIS BEB, GA LEBAR BEB! */
+.kode-3{display:grid;grid-template-columns:58px 58px 1fr;gap:5px;}
+.kode-3 input{text-align:center;text-transform:uppercase;}
+.kode-3 input:last-child{text-align:left;}
+/* BEB, KANAN - HARGA JUAL + JUMLAH - RAMPING BEB! */
+.right-num{display:grid;grid-template-columns:1fr 52px 16px;gap:5px;align-items:center;}
+.right-num input{height:22px;}
+.right-num .arrow{font-size:10px;color:#94A3B8;text-align:center;line-height:1.2;user-select:none;}
+.nama-preview{font-size:11px;font-weight:700;color:#1D4ED8;background:#EFF6FF;border:1px dashed #93C5FD;border-radius:5px;padding:3px 6px;min-height:22px;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.nama-preview.kosong{color:#94A3B8;background:#F8FAFC;border-color:#E2E8F0;font-weight:500;}
+.nama-preview b{color:#0F172A;}
+#popupMaster{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid #CBD5E1;border-radius:6px;z-index:50;max-height:170px;overflow:auto;display:none;box-shadow:0 10px 20px rgba(0,0,0,.15);}
+#popupMaster table{width:100%;border-collapse:collapse;}
+#popupMaster th{font-size:10.5px;background:#0F172A;color:#fff;padding:4px 6px;text-align:left;position:sticky;top:0;}
+#popupMaster td{font-size:11.5px;padding:4px 6px;border-bottom:1px solid #F1F5F9;cursor:pointer;font-weight:600;}
+#popupMaster tr:hover{background:#EFF6FF;}
+.rel{position:relative;}
+.bayar-row{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-top:2px;}
+.bayar-row b{font-size:11px;font-weight:700;color:#334155;white-space:nowrap;}
+.bayar-row input{width:30px;height:22px;text-align:center;font-size:12px;font-weight:800;text-transform:uppercase;border:1.5px solid #3B82F6;border-radius:5px;background:#EFF6FF;outline:none;}
+.bayar-row input:focus{background:#fff;box-shadow:0 0 0 3px #DBEAFE;}
+.bayar-row span{font-size:10.5px;color:#64748B;font-weight:600;}
+/* BEB, INFO KECIL - DISCOUNT + TOTAL BEB! */
+.info-row{display:flex;gap:10px;margin-top:7px;font-size:11px;font-weight:600;color:#475569;align-items:center;flex-wrap:wrap;}
+.info-row input{height:20px;border:1px solid #CBD5E1;border-radius:5px;padding:2px 6px;font-size:11px;font-weight:700;outline:none;}
+/* BEB, TABEL - KOLOM MANIS BEB, GA LEBAR BEB! */
+.wrap{margin-top:7px;border:1.5px solid #E2E8F0;border-radius:8px;overflow:hidden;}
+table.tabel{width:100%;border-collapse:collapse;table-layout:fixed;}
+table.tabel th{font-size:11px;background:#F1F5F9;color:#334155;padding:5px 6px;text-align:left;font-weight:800;border-bottom:1.5px solid #E2E8F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+table.tabel td{padding:4px 6px;border-bottom:1px solid #F1F5F9;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+table.tabel td input{width:100%;border:1px solid transparent;background:transparent;outline:none;font-size:12px;font-weight:600;padding:2px 4px;border-radius:4px;}
+table.tabel td input:focus{border-color:#3B82F6;background:#EFF6FF;}
+table.tabel tr:hover td{background:#F8FAFC;}
+.angka{text-align:right!important;}
+.angka input{text-align:right!important;}
+.foot{margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.btn{border:none;cursor:pointer;border-radius:6px;padding:6px 10px;font-size:11.5px;font-weight:800;white-space:nowrap;}
+.btn-save{background:#1D4ED8;color:#fff;}
+.btn-print{background:#14532D;color:#fff;}
+.btn-danger{background:#FEE2E2;color:#991B1B;}
+.btn-ghost{background:#F1F5F9;color:#0F172A;}
+.foot-right{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.foot input{height:23px;border:1.5px solid #CBD5E1;border-radius:6px;padding:3px 6px;font-size:12px;font-weight:800;width:88px;text-align:right;outline:none;}
+.foot label{font-size:11px;font-weight:700;color:#334155;}
+.foot .total{font-size:14px;font-weight:900;color:#1D4ED8;}
+#popupRiwayat{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:12px;}
+.popup-card{background:#fff;border-radius:12px;padding:12px;width:700px;max-width:96vw;max-height:90vh;display:flex;flex-direction:column;}
+.list-riw{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.item-riw{border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:center;}
+.item-riw small{color:#64748B;font-weight:500;display:block;}
+#popupPrint{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:110;padding:12px;}
+.print-card{background:#fff;border-radius:12px;width:760px;max-width:96vw;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;}
+.print-top{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #E2E8F0;}
+.print-body{flex:1;overflow:auto;padding:14px;background:#F8FAFC;}
+.print-paper{background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:16px;max-width:720px;margin:0 auto;}
+.print-paper h2{font-size:17px;text-align:center;font-weight:900;}
+.print-paper .meta{font-size:11px;text-align:center;color:#64748B;margin:4px 0 10px;}
+.print-paper table{width:100%;border-collapse:collapse;}
+.print-paper th{font-size:11px;background:#0F172A;color:#fff;padding:6px;text-align:left;}
+.print-paper td{font-size:11px;padding:5px;border-bottom:1px solid #E2E8F0;}
+.print-foot{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid #E2E8F0;background:#fff;}
+@media(max-width:820px){ .form-grid{grid-template-columns:1fr;} .row{grid-template-columns:78px 1fr;} .card{max-width:100%;} }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="form-grid">
+    <!-- BEB, KIRI BEB - UDAH DIBUANG NO SERI BEB! -->
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      <div class="row"><label>Tanggal :</label><input id="tanggal" type="date"></div>
+      <div class="row"><label>No. Faktur :</label><input id="nofaktur" placeholder="CASH-..."></div>
+      <div class="row"><label>Customer :</label><input id="customer" value="CASH" list="listCustomer"><datalist id="listCustomer"></datalist></div>
+      <div class="row"><label>Kode Barang :</label>
+        <div class="rel" style="flex:1;">
+          <div class="kode-3">
+            <input id="kode1" placeholder="BRG" maxlength="10">
+            <input id="kode2" placeholder="001" maxlength="10">
+            <input id="kodeBarang" placeholder="Scan / ketik kode..." autocomplete="off">
+          </div>
+          <div id="popupMaster"><table><thead><tr><th>Kode Barang</th><th>Nama Barang</th><th style="text-align:right;">Stok</th><th style="text-align:right;">Harga Jual</th></tr></thead><tbody id="tbodyMaster"></tbody></table></div>
+        </div>
+      </div>
+      <div class="row"><label>Nama Barang :</label><div id="namaBarangPreview" class="nama-preview kosong">- Masukkan kode barang dulu beb!</div></div>
+    </div>
+    <!-- BEB, KANAN BEB - UDAH DIBUANG HPP + KETERANGAN BEB! -->
+    <div style="display:flex;flex-direction:column;gap:5px;justify-content:center;">
+      <div class="row" style="grid-template-columns:88px 1fr;"><label>Harga Jual :</label>
+        <div class="right-num"><input id="hargaJualInput" class="uang" value="0"><span style="font-size:11px;color:#64748B;">0</span><span class="arrow">▲<br>▼</span></div>
+      </div>
+      <div class="row" style="grid-template-columns:88px 1fr;"><label>Jumlah Barang :</label>
+        <div class="right-num"><input id="jumlah" class="uang" value="1"><span style="font-size:11px;color:#64748B;">0</span><span class="arrow">▲<br>▼</span></div>
+      </div>
+      <div class="bayar-row">
+        <b>Pembayaran (C)ash, (K)redit, (B)ank :</b>
+        <input id="pembayaran" value="C" maxlength="1">
+        <span id="pembayaranLabel">• CASH</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-row">
+    <span>Discount / Kode : <input id="discountKode" placeholder="Rp / % / DISC10" style="width:118px;"></span>
+    <span style="margin-left:auto;">TOTAL : <b id="grandTotalBesar" style="font-size:14px;color:#1D4ED8;">0</b> • <span id="grandTotalInfo">0 item • 0 pcs</span></span>
+  </div>
+
+  <!-- BEB, TABEL - KOLOM UDAH MANIS BEB, GA LEBAR BEB! -->
+  <div class="wrap">
+    <table class="tabel">
+      <thead><tr><th style="width:15%;">Kode Barang</th><th style="width:30%;">Nama Barang</th><th style="width:10%;">Jumlah</th><th style="width:15%;">Harga Jual</th><th style="width:9%;">Disc.</th><th style="width:9%;">Satuan</th><th style="width:12%;">Total</th></tr></thead>
+      <tbody id="tbodyJual"></tbody>
+    </table>
+    <div id="emptyInfo" style="padding:8px;text-align:center;color:#94A3B8;font-size:11px;font-weight:600;">Scan / ketik Kode Barang, ENTER = tambah beb!</div>
+  </div>
+
+  <div class="foot">
+    <button class="btn btn-save" onclick="simpanTransaksi()">💾 Simpan</button>
+    <button class="btn btn-ghost" onclick="transaksiBaru()">✨ Baru</button>
+    <button class="btn btn-ghost" onclick="bukaRiwayat()">📋 Riwayat</button>
+    <button class="btn btn-danger" onclick="batalCart()">🗑️ Hapus Baris</button>
+    <div class="foot-right">
+      <label>Ongkir:</label><input id="ongkir" value="0">
+      <label>Diskon Total:</label><input id="diskonTotal" value="0">
+      <label>Bayar:</label><input id="bayar" value="0">
+      <label>Kembali:</label><b class="total" id="kembalianTxt">Rp 0</b>
+      <button class="btn btn-print" onclick="bukaPreviewPrint()">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<div id="popupRiwayat" onclick="if(event.target===this) tutupRiwayat()"><div class="popup-card"><div style="display:flex;justify-content:space-between;align-items:center;"><div><h3 style="font-size:14px;font-weight:900;">📋 Riwayat Jual Cash</h3><p id="countRiwayat" style="font-size:11px;color:#64748B;">0 transaksi</p></div><button class="btn btn-ghost" onclick="tutupRiwayat()">✖️ Tutup</button></div><div style="display:flex;gap:6px;margin-top:8px;"><input id="cariRiwayat" placeholder="🔍 Cari nota / customer..." oninput="renderRiwayat()" style="flex:1;height:26px;border:1.5px solid #CBD5E1;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;outline:none;"><input id="filterTanggalRiw" type="date" onchange="renderRiwayat()" style="height:26px;border:1.5px solid #CBD5E1;border-radius:6px;padding:3px;font-size:12px;font-weight:600;"></div><div class="list-riw" id="listRiwayat"></div><div style="display:flex;gap:6px;margin-top:8px;"><button class="btn btn-danger" onclick="hapusSemuaRiwayat()">🗑️ Hapus Semua</button><button class="btn btn-ghost" style="margin-left:auto;" onclick="tutupRiwayat()">Tutup (ESC)</button></div></div></div>
+<div id="popupPrint" onclick="if(event.target===this) tutupPreviewPrint()"><div class="print-card"><div class="print-top"><div><h3 style="font-size:14px;font-weight:900;">🖨️ Preview Faktur Jual Cash</h3></div><button class="btn btn-ghost" onclick="tutupPreviewPrint()">✖️ Tutup</button></div><div class="print-body"><div class="print-paper" id="printArea"><h2 id="printJudul">FAKTUR JUAL CASH</h2><div class="meta" id="printMeta">-</div><div id="printCustomer" style="font-size:12px;font-weight:600;margin-bottom:8px;line-height:1.6;"></div><table><thead><tr><th>No</th><th>Kode / Nama</th><th style="text-align:right;">Harga</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Disc.</th><th style="text-align:right;">Total</th></tr></thead><tbody id="printTbody"></tbody></table><div id="printTotal" style="margin-top:8px;font-size:12px;font-weight:800;text-align:right;line-height:1.8;"></div><div style="margin-top:14px;display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:#334155;"><div>Dicetak: <span id="printTanggal"></span></div><div style="text-align:center;">Hormat Kami,<br><br><br>__________________</div><div style="text-align:center;">Customer,<br><br><br>__________________</div></div></div></div><div class="print-foot"><label style="font-size:11px;font-weight:700;">Judul: <input type="text" id="judulPrint" value="FAKTUR JUAL CASH" style="border:1.5px solid #CBD5E1;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:700;width:180px;" oninput="renderPreviewPrint()"></label><div style="display:flex;gap:6px;"><button class="btn btn-ghost" onclick="tutupPreviewPrint()">Batal</button><button class="btn btn-print" onclick="printKePrinter()">🖨️ Print ke Printer</button></div></div></div></div>
+
+<script>
+let dataBrg = JSON.parse(localStorage.getItem('tbl_mstrbrg')||'[]');
+let dataJual = JSON.parse(localStorage.getItem('tbl_jualcash')||'[]');
+if(!dataJual.length){ let lama=JSON.parse(localStorage.getItem('tbl_penjualan_grosir')||'[]'); if(lama.length){ dataJual=lama; localStorage.setItem('tbl_jualcash', JSON.stringify(dataJual)); } }
+let cart=[], barangTerpilih=null;
+function fmt(a){ return 'Rp '+parseFloat(a||0).toLocaleString('id-ID'); }
+function fmtAngka(a){ return parseFloat(a||0).toLocaleString('id-ID'); }
+function parseAngka(s){ if(typeof s==='number') return s; return parseFloat(String(s||'0').replace(/[^0-9,-]/g,'').replace(',','.'))||0; }
+function todayStr(){ let d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function buatNoFaktur(){ let t=new Date(); let prefix='CASH-'+String(t.getFullYear()).slice(2)+String(t.getMonth()+1).padStart(2,'0'); let last=dataJual.filter(x=>x.nofaktur.startsWith(prefix)).length; return prefix+'-'+String(last+1).padStart(3,'0'); }
+function refreshInfo(){ dataBrg=JSON.parse(localStorage.getItem('tbl_mstrbrg')||'[]'); document.getElementById('grandTotalInfo').innerText=`${cart.length} item • ${cart.reduce((a,c)=>a+c.qty,0)} pcs`; let cust=[...new Set(dataJual.map(x=>x.customer))]; document.getElementById('listCustomer').innerHTML=cust.map(c=>`<option value="${c}">`).join(''); }
+function hitungDiscPerPcs(harga, discInput){ if(!discInput) return 0; let s=String(discInput).trim(); if(s.endsWith('%')) return harga*parseAngka(s)/100; let kodeDiskon={ 'DISC5':5, 'DISC10':10, 'DISC20':20, 'MEMBER':5000, 'PROMO':10000 }; if(kodeDiskon[s.toUpperCase()]!==undefined){ let v=kodeDiskon[s.toUpperCase()]; if(v<100) return harga*v/100; return v; } return parseAngka(s); }
+function updatePreview(brg){
+  let el=document.getElementById('namaBarangPreview');
+  if(!brg){ el.className='nama-preview kosong'; el.innerHTML='- Masukkan kode barang dulu beb!'; document.getElementById('hargaJualInput').value=0; return; }
+  barangTerpilih=brg;
+  el.className='nama-preview'; el.innerHTML=`<b>${brg.namabrg}</b> <span>• ${brg.kodebrg} • ${brg.merek||''} • Stok ${brg.jmlbrg} ${brg.satuan}</span>`;
+  document.getElementById('hargaJualInput').value=fmtAngka(brg.hargajual);
+}
+function gabungKode(){ let a=document.getElementById('kode1').value.trim(); let b=document.getElementById('kode2').value.trim(); let c=document.getElementById('kodeBarang').value.trim(); if(a||b){ return (a+'-'+b+'-'+c).replace(/^-+|-+$/g,'').replace(/--+/g,'-'); } return c; }
+function tampilkanMaster(filterText){
+  let list=dataBrg.filter(x=>{ if(!filterText) return true; let q=filterText.toLowerCase(); return String(x.kodebrg).toLowerCase().includes(q)||String(x.namabrg).toLowerCase().includes(q); });
+  document.getElementById('tbodyMaster').innerHTML=list.map(x=>{ let idx=dataBrg.indexOf(x); return `<tr onclick="pilihDariMaster(${idx})"><td><b>${x.kodebrg}</b></td><td>${x.namabrg}</td><td style="text-align:right;">${x.jmlbrg}</td><td style="text-align:right;">${fmt(x.hargajual)}</td></tr>`; }).join('')||`<tr><td colspan="4" style="text-align:center;">Belum ada barang beb!</td></tr>`;
+  document.getElementById('popupMaster').style.display='block';
+}
+function sembunyikanMaster(){ document.getElementById('popupMaster').style.display='none'; }
+function pilihDariMaster(idx){
+  let x=dataBrg[idx]; document.getElementById('kodeBarang').value=x.kodebrg;
+  let parts=String(x.kodebrg).split('-');
+  if(parts.length>=3){ document.getElementById('kode1').value=parts[0]; document.getElementById('kode2').value=parts[1]; document.getElementById('kodeBarang').value=parts.slice(2).join('-'); }
+  updatePreview(x); sembunyikanMaster(); document.getElementById('jumlah').focus(); document.getElementById('jumlah').select();
+}
+function cariDanPreview(){
+  let kode=gabungKode(); if(!kode){ tampilkanMaster(''); updatePreview(null); return; }
+  let exact=dataBrg.find(x=>String(x.kodebrg).toLowerCase()===kode.toLowerCase());
+  if(exact){ updatePreview(exact); sembunyikanMaster(); return; }
+  let list=dataBrg.filter(x=>String(x.kodebrg).toLowerCase().includes(kode.toLowerCase())||String(x.namabrg).toLowerCase().includes(kode.toLowerCase()));
+  if(list.length===1){ updatePreview(list[0]); }
+  else if(list.length>1){ updatePreview(list[0]); tampilkanMaster(kode); }
+  else { updatePreview(null); let el=document.getElementById('namaBarangPreview'); el.innerHTML=`<b style="color:#DC2626;">Kode "${kode}" tidak ketemu beb!</b>`; el.className='nama-preview'; sembunyikanMaster(); }
+}
+['kode1','kode2','kodeBarang'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', cariDanPreview);
+  document.getElementById(id).addEventListener('focus', e=>{ if(!gabungKode()) tampilkanMaster(''); });
+  document.getElementById(id).addEventListener('keydown', e=>{
+    if(e.key==='Enter'){ e.preventDefault(); tambahKeCartDariKode(); }
+    if(e.key==='Escape') sembunyikanMaster();
+    if(e.key==='ArrowRight' && id==='kode1'){ e.preventDefault(); document.getElementById('kode2').focus(); }
+    if(e.key==='ArrowRight' && id==='kode2'){ e.preventDefault(); document.getElementById('kodeBarang').focus(); }
+  });
+});
+document.addEventListener('click', e=>{ if(!e.target.closest('.rel')) sembunyikanMaster(); });
+document.getElementById('pembayaran').addEventListener('input', e=>{ let v=e.target.value.toUpperCase(); e.target.value=v; let map={ 'C':'• CASH', 'K':'• KREDIT', 'B':'• BANK / TRANSFER' }; document.getElementById('pembayaranLabel').innerText=map[v]||'• CASH'; });
+['jumlah','discountKode','hargaJualInput'].forEach(id=>{ document.getElementById(id).addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); tambahKeCartDariKode(); } }); });
+function tambahKeCartDariKode(){
+  let kode=gabungKode(); if(!kode){ tampilkanMaster(''); document.getElementById('kodeBarang').focus(); return; }
+  let brg=dataBrg.find(x=>String(x.kodebrg).toLowerCase()===kode.toLowerCase());
+  if(!brg){ let cari=dataBrg.filter(x=>String(x.namabrg).toLowerCase().includes(kode.toLowerCase())); if(cari.length===1) brg=cari[0]; else if(cari.length>1){ tampilkanMaster(kode); return; } }
+  if(!brg){ alert(`Kode "${kode}" tidak ketemu beb!`); tampilkanMaster(kode); return; }
+  let qty=parseAngka(document.getElementById('jumlah').value); if(qty<=0) qty=1;
+  let hargaJual=parseAngka(document.getElementById('hargaJualInput').value); if(hargaJual<=0) hargaJual=brg.hargajual;
+  let discInput=document.getElementById('discountKode').value.trim(); let discPerPcs=hitungDiscPerPcs(hargaJual, discInput);
+  let sudahDiCart=cart.filter(c=>c.kodebrg===brg.kodebrg).reduce((a,b)=>a+b.qty,0);
+  if(sudahDiCart+qty > brg.jmlbrg){ alert(`Stok tidak cukup beb! Stok ${brg.namabrg} tinggal ${brg.jmlbrg} beb!`); return; }
+  let ada=cart.find(c=>c.kodebrg===brg.kodebrg && c.harga===hargaJual && c.diskon===discPerPcs);
+  if(ada) ada.qty+=qty; else cart.push({kodebrg:brg.kodebrg,namabrg:brg.namabrg,satuan:brg.satuan,merek:brg.merek,hpp:brg.hpp,harga:hargaJual,diskon:discPerPcs,qty,ket:discInput});
+  document.getElementById('kode1').value=''; document.getElementById('kode2').value=''; document.getElementById('kodeBarang').value=''; document.getElementById('jumlah').value=1; document.getElementById('discountKode').value='';
+  updatePreview(null); sembunyikanMaster(); renderCart(); document.getElementById('kodeBarang').focus();
+}
+function renderCart(){
+  let html=''; cart.forEach((c,i)=>{ let sub=(c.harga-c.diskon)*c.qty; html+=`<tr><td><b>${c.kodebrg}</b></td><td>${c.namabrg}</td><td class="angka"><input value="${c.qty}" onchange="ubahCart(${i},'qty',this.value)"></td><td class="angka"><input value="${c.harga}" onchange="ubahCart(${i},'harga',this.value)"></td><td class="angka"><input value="${c.diskon}" onchange="ubahCart(${i},'diskon',this.value)"></td><td>${c.satuan}</td><td class="angka"><b>${fmt(sub)}</b> <button onclick="hapusCart(${i})" style="border:none;background:none;cursor:pointer;">🗑️</button></td></tr>`; });
+  document.getElementById('tbodyJual').innerHTML=html; document.getElementById('emptyInfo').style.display=cart.length?'none':'block'; hitungTotal();
+}
+function ubahCart(i,field,val){ let v=parseAngka(val); if(field==='qty'){ let brg=dataBrg.find(x=>x.kodebrg===cart[i].kodebrg); if(brg && v>brg.jmlbrg){ alert(`Stok ${cart[i].namabrg} cuma ${brg.jmlbrg} beb!`); v=brg.jmlbrg; } if(v<=0) v=1; } cart[i][field]=v; renderCart(); }
+function hapusCart(i){ cart.splice(i,1); renderCart(); }
+function batalCart(){ if(cart.length && !confirm('Hapus semua baris beb?')) return; cart=[]; renderCart(); }
+function hitungTotal(){ let subtotal=cart.reduce((a,c)=>a+(c.harga-c.diskon)*c.qty,0); let diskonTotal=parseAngka(document.getElementById('diskonTotal').value); let ongkir=parseAngka(document.getElementById('ongkir').value); let grand=subtotal-diskonTotal+ongkir; if(grand<0) grand=0; document.getElementById('grandTotalBesar').innerText=fmtAngka(grand); let bayar=parseAngka(document.getElementById('bayar').value); document.getElementById('kembalianTxt').innerText=fmt(Math.max(0,bayar-grand)); refreshInfo(); return {subtotal,diskonTotal,ongkir,grand}; }
+function catatKartuStok(kodebrg, namabrg, jenis, qtyMasuk, qtyKeluar, sisa, keterangan, noRef){ let now=new Date(); let tanggal=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'); let jam=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0'); let jamMasuk=jenis==='MASUK'?jam:'-'; let jamKeluar=jenis==='KELUAR'?jam:'-'; if(jenis==='EDIT'){ jamMasuk=jam; jamKeluar=jam; } let dataKartu=JSON.parse(localStorage.getItem('tbl_kartu_stok')||'[]'); dataKartu.push({tanggal:tanggal,jam:jam,jamMasuk:jamMasuk,jamKeluar:jamKeluar,kodebrg:kodebrg,namabrg:namabrg,jenis:jenis,masuk:qtyMasuk||0,keluar:qtyKeluar||0,sisa:sisa,keterangan:keterangan,noRef:noRef||''}); localStorage.setItem('tbl_kartu_stok', JSON.stringify(dataKartu)); }
+function simpanTransaksi(){ if(!cart.length){ alert('Cart masih kosong beb! Scan barang dulu beb!'); document.getElementById('kodeBarang').focus(); return; } let nofaktur=document.getElementById('nofaktur').value.trim(); if(!nofaktur){ alert('No. Faktur wajib beb!'); return; } if(dataJual.find(x=>x.nofaktur===nofaktur)){ alert('No. Faktur sudah ada beb!'); return; } let cust=document.getElementById('customer').value.trim(); if(!cust) cust='CASH'; let hit=hitungTotal(); let bayar=parseAngka(document.getElementById('bayar').value); let p=document.getElementById('pembayaran').value.toUpperCase()||'C'; let metode=p==='C'?'Tunai':p==='K'?'Hutang / Tempo':'Transfer'; let trx={nofaktur,tanggal:document.getElementById('tanggal').value||todayStr(),customer:cust,hp:'',sales:'',metode:metode,pembayaran:p,tempo:'',catatan:'',alamat:'',ongkir:hit.ongkir,diskonTotal:hit.diskonTotal,subtotal:hit.subtotal,grandTotal:hit.grand,bayar,kembalian:Math.max(0,bayar-hit.grand),hutang:Math.max(0,hit.grand-bayar),status:bayar>=hit.grand?'LUNAS':'HUTANG',items:JSON.parse(JSON.stringify(cart)),waktu:new Date().toLocaleString('id-ID')}; cart.forEach(c=>{ let brg=dataBrg.find(x=>x.kodebrg===c.kodebrg); if(brg){ let stokSebelum=brg.jmlbrg; brg.jmlbrg-=c.qty; catatKartuStok(c.kodebrg, c.namabrg, 'KELUAR', 0, c.qty, brg.jmlbrg, `Jual Cash ${nofaktur} - ${cust} • Stok ${stokSebelum} -> ${brg.jmlbrg} • Jam Keluar: ${new Date().toLocaleTimeString('id-ID')}`, nofaktur); } }); localStorage.setItem('tbl_mstrbrg', JSON.stringify(dataBrg)); dataJual.push(trx); localStorage.setItem('tbl_jualcash', JSON.stringify(dataJual)); alert(`SIMPAN BERHASIL BEB! 🎉\nFaktur ${nofaktur}\nTotal ${fmt(hit.grand)}`); renderPreviewPrintDariTrx(trx); bukaPreviewPrint(); transaksiBaru(false); refreshInfo(); }
+function transaksiBaru(confirmDulu=true){ if(confirmDulu && cart.length && !confirm('Buat transaksi baru?')) return; cart=[]; barangTerpilih=null; document.getElementById('nofaktur').value=buatNoFaktur(); document.getElementById('tanggal').value=todayStr(); document.getElementById('customer').value='CASH'; document.getElementById('ongkir').value=0; document.getElementById('diskonTotal').value=0; document.getElementById('bayar').value=0; document.getElementById('kode1').value=''; document.getElementById('kode2').value=''; document.getElementById('kodeBarang').value=''; document.getElementById('jumlah').value=1; document.getElementById('discountKode').value=''; document.getElementById('pembayaran').value='C'; document.getElementById('pembayaranLabel').innerText='• CASH'; updatePreview(null); renderCart(); document.getElementById('kodeBarang').focus(); }
+function bukaRiwayat(){ renderRiwayat(); document.getElementById('popupRiwayat').style.display='flex'; }
+function tutupRiwayat(){ document.getElementById('popupRiwayat').style.display='none'; }
+function renderRiwayat(){ let q=document.getElementById('cariRiwayat').value.toLowerCase(); let tgl=document.getElementById('filterTanggalRiw').value; let list=dataJual.filter(x=>{ if(q && !(x.nofaktur.toLowerCase().includes(q)||x.customer.toLowerCase().includes(q))) return false; if(tgl && x.tanggal!==tgl) return false; return true; }).slice().reverse(); document.getElementById('countRiwayat').innerText=`${list.length} transaksi • Total ${fmt(list.reduce((a,b)=>a+b.grandTotal,0))}`; document.getElementById('listRiwayat').innerHTML=list.map(x=>{ let idxAsli=dataJual.indexOf(x); return `<div class="item-riw"><div><b>${x.nofaktur}</b> • ${x.tanggal} • ${x.waktu}<small>${x.customer} • ${x.metode} • ${x.items.length} item • ${x.items.reduce((a,b)=>a+b.qty,0)} pcs</small></div><div style="text-align:right;"><b>${fmt(x.grandTotal)}</b><small>${x.status} • Bayar ${fmt(x.bayar)}</small><div style="display:flex;gap:4px;justify-content:flex-end;margin-top:4px;"><button class="btn btn-ghost" onclick="printRiwayat(${idxAsli})">🖨️ Print</button><button class="btn btn-danger" onclick="hapusRiwayat(${idxAsli})">🗑️</button></div></div></div>`; }).join('')||'<div style="text-align:center;color:#64748B;padding:14px;font-weight:600;">Belum ada penjualan beb!</div>'; }
+function hapusRiwayat(idx){ let x=dataJual[idx]; if(!confirm(`Hapus faktur ${x.nofaktur} beb? Stok dibalikan beb!`)) return; x.items.forEach(c=>{ let brg=dataBrg.find(b=>b.kodebrg===c.kodebrg); if(brg){ let stokSebelum=brg.jmlbrg; brg.jmlbrg+=c.qty; catatKartuStok(c.kodebrg, c.namabrg, 'MASUK', c.qty, 0, brg.jmlbrg, `Batal Jual Cash ${x.nofaktur} • Jam Masuk: ${new Date().toLocaleTimeString('id-ID')}`, x.nofaktur); } }); localStorage.setItem('tbl_mstrbrg', JSON.stringify(dataBrg)); dataJual.splice(idx,1); localStorage.setItem('tbl_jualcash', JSON.stringify(dataJual)); refreshInfo(); renderRiwayat(); }
+function hapusSemuaRiwayat(){ if(!confirm('Hapus SEMUA riwayat beb?')) return; dataJual.forEach(x=>{ x.items.forEach(c=>{ let brg=dataBrg.find(b=>b.kodebrg===c.kodebrg); if(brg) brg.jmlbrg+=c.qty; }); }); localStorage.setItem('tbl_mstrbrg', JSON.stringify(dataBrg)); dataJual=[]; localStorage.setItem('tbl_jualcash', JSON.stringify(dataJual)); refreshInfo(); renderRiwayat(); }
+function printRiwayat(idx){ renderPreviewPrintDariTrx(dataJual[idx]); tutupRiwayat(); bukaPreviewPrint(); }
+function bukaPreviewPrint(){ if(!cart.length && !window._trxPrint){ alert('Cart kosong beb!'); return; } renderPreviewPrint(); document.getElementById('popupPrint').style.display='flex'; }
+function tutupPreviewPrint(){ document.getElementById('popupPrint').style.display='none'; window._trxPrint=null; }
+function renderPreviewPrintDariTrx(trx){ window._trxPrint=trx; renderPreviewPrint(); }
+function renderPreviewPrint(){ let trx=window._trxPrint; let items, nofaktur, tanggal, cust, hp, metode, ongkir, diskonTotal, subtotal, grand, bayar, kembalian, hutang, sales, pembayaran; if(trx){ items=trx.items; nofaktur=trx.nofaktur; tanggal=trx.tanggal; cust=trx.customer; hp=trx.hp||''; metode=trx.metode; ongkir=trx.ongkir; diskonTotal=trx.diskonTotal; subtotal=trx.subtotal; grand=trx.grandTotal; bayar=trx.bayar; kembalian=trx.kembalian; hutang=trx.hutang; sales=trx.sales||''; pembayaran=trx.pembayaran; } else { let hit=hitungTotal(); items=cart; nofaktur=document.getElementById('nofaktur').value; tanggal=document.getElementById('tanggal').value; cust=document.getElementById('customer').value; hp=''; metode=document.getElementById('pembayaran').value==='K'?'Hutang / Tempo':document.getElementById('pembayaran').value==='B'?'Transfer':'Tunai'; ongkir=hit.ongkir; diskonTotal=hit.diskonTotal; subtotal=hit.subtotal; grand=hit.grand; bayar=parseAngka(document.getElementById('bayar').value); kembalian=Math.max(0,bayar-grand); hutang=Math.max(0,grand-bayar); sales=''; pembayaran=document.getElementById('pembayaran').value; } document.getElementById('printJudul').innerText=document.getElementById('judulPrint').value||'FAKTUR JUAL CASH'; document.getElementById('printMeta').innerText=`No. Faktur: ${nofaktur} • Tanggal: ${tanggal} • Pembayaran: ${pembayaran||'-'}`; document.getElementById('printCustomer').innerHTML=`<b>Customer:</b> ${cust}<br><b>Metode:</b> ${metode}`; document.getElementById('printTanggal').innerText=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+' '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); let html=''; items.forEach((c,i)=>{ let sub=(c.harga-c.diskon)*c.qty; html+=`<tr><td>${i+1}</td><td><b>${c.namabrg}</b><br><small>${c.kodebrg}</small></td><td style="text-align:right;">${fmt(c.harga)}</td><td style="text-align:right;">${c.qty}</td><td style="text-align:right;">${fmt(c.diskon*c.qty)}</td><td style="text-align:right;">${fmt(sub)}</td></tr>`; }); document.getElementById('printTbody').innerHTML=html||'<tr><td colspan="6" style="text-align:center;">Cart kosong beb</td></tr>'; document.getElementById('printTotal').innerHTML=`Subtotal: ${fmt(subtotal)}<br>Diskon Total: - ${fmt(diskonTotal)}<br>Ongkir: + ${fmt(ongkir)}<br><span style="font-size:15px;">GRAND TOTAL: ${fmt(grand)}</span><br>Bayar: ${fmt(bayar)} • Kembalian: ${fmt(kembalian)} • Hutang: ${fmt(hutang)}`; }
+function printKePrinter(){ let isi=document.getElementById('printArea').innerHTML; let w=window.open('','_blank','width=900,height=700'); w.document.write(`<html><head><title>Faktur Jual Cash Beb</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#000;} h2{font-size:18px;text-align:center;} .meta{font-size:11px;text-align:center;color:#666;margin:6px 0 14px;} table{width:100%;border-collapse:collapse;} th{background:#000;color:#fff;padding:7px;font-size:11px;text-align:left;} td{padding:6px;border-bottom:1px solid #ddd;font-size:11px;} @media print{ @page{margin:12mm;} } </style></head><body>${isi}<script>window.onload=function(){ setTimeout(()=>{ window.print(); },300); }<\/script></body></html>`); w.document.close(); }
+['ongkir','diskonTotal','bayar'].forEach(id=>{ document.getElementById(id).addEventListener('input', hitungTotal); });
+document.addEventListener('keydown', e=>{ if(e.key==='F1'){ e.preventDefault(); transaksiBaru(); return; } if(e.key==='F2'){ e.preventDefault(); bukaRiwayat(); return; } if(e.ctrlKey && e.key.toLowerCase()==='p'){ e.preventDefault(); bukaPreviewPrint(); return; } if(e.key==='Escape'){ if(document.getElementById('popupPrint').style.display==='flex') tutupPreviewPrint(); else if(document.getElementById('popupRiwayat').style.display==='flex') tutupRiwayat(); else sembunyikanMaster(); } });
+window.onload=()=>{ refreshInfo(); document.getElementById('nofaktur').value=buatNoFaktur(); document.getElementById('tanggal').value=todayStr(); renderCart(); document.getElementById('kodeBarang').focus(); };
+</script>
+</body>
+</html>
