@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUGILABA Dinamis</title>
+<style>
+*{box-sizing:border-box}body{font-family:"Courier New",monospace;background:#eee;margin:0;padding:10px}
+.wrap{max-width:1200px;margin:auto;background:#fff;padding:14px;border:1px solid #000}
+h1,h2{text-align:center;margin:2px}h1{font-size:19px}h2{font-size:13px}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1;padding:11px;font-weight:bold;cursor:pointer;background:#ddd;border:1px solid #000}.tabs button.on{background:#000;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:4px}th{background:#eee;position:sticky;top:0}
+td input,td select{width:100%;font-family:inherit;padding:4px;border:none;text-align:center}
+td input.kiri{text-align:left}button{padding:9px 12px;margin:6px 4px 0 0;cursor:pointer;font-weight:bold}
+textarea{width:100%;height:120px;font-family:inherit;font-size:12px;padding:8px}
+#laporan{white-space:pre-wrap;border:1px solid #000;padding:14px;font-size:12.5px;line-height:1.45;overflow:auto}
+.small{font-size:11px}.hide{display:none}.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.bar input{padding:7px;font-family:inherit}
+@media print{body{background:#fff}.no-print{display:none}.wrap{border:none}}
+</style></head>
+<body><div class="wrap">
+<h1>MUSEUM PURI LUKISAN</h1><h2>RUGILABA DINAMIS - SETUP PANJANG / PENDEK NGIKUTIN COA</h2>
+<div class="tabs no-print">
+<button id="b1" class="on" onclick="show(1)">1. SETUP RUGILABA (Dinamis)</button>
+<button id="b2" onclick="show(2)">2. SCRIPT</button>
+<button id="b3" onclick="show(3)">3. LAPORAN</button>
+</div>
+
+<div id="p1">
+<p class="small"><b>Dinamis beb:</b> Jumlah baris = jumlah COA beb. Mau 30 baris, 300 baris, 1000 baris, bisa. BRS auto-urut. PRS auto-ngikutin TOTAL SALES. <span id="infoJml"></span></p>
+<div class="bar no-print">
+<input id="cari" placeholder="🔍 Cari KETERANGAN / LEDGER..." oninput="renderSetup()" style="flex:1">
+<select id="filterT" onchange="renderSetup()"><option value="">Semua Tipe</option><option>J</option><option>L</option><option>T</option><option>P</option><option>G</option><option>D</option></select>
+<button onclick="addRow()">+ Tambah Baris</button>
+<button onclick="renumber()">🔢 Urutkan Ulang BRS</button>
+</div>
+<div class="bar no-print">
+<textarea id="pasteExcel" placeholder="PASTE DARI EXCEL / CLIPPER DI SINI BEB... Format: KETERANGAN | T | LEDGER | A | B | C | PRS | CH | KD  (1 baris = 1 COA, BRS auto). Contoh:&#10;Entrance Fee | L | 51101 | + | | | TOTAL | K | 1&#10;TOTAL SALES | T | | + | | | TOTAL | | 1"></textarea>
+</div>
+<div class="bar no-print"><button onclick="importPaste()">📥 Import Paste → Jadi Setup (Berapa pun jumlahnya)</button><button onclick="exportCSV()">📤 Export Setup ke CSV</button><button onclick="saveSetup()">💾 Simpan</button><label>Periode: <input id="periode" value="February 2024" style="width:170px"></label></div>
+<table><thead><tr><th>BRS</th><th>SPC</th><th>KETERANGAN</th><th>T</th><th>LEDGER</th><th>A</th><th>B</th><th>C</th><th>PRS</th><th>K</th><th>LH</th><th>CH</th><th>KD</th><th class="no-print">X</th></tr></thead><tbody id="setupBody"></tbody></table>
+<p class="small"><b>Saldo Ledger:</b> Juga dinamis, ngikutin jumlah COA.</p>
+<table><thead><tr><th>Kode</th><th>Gol P/B</th><th>M_Debet</th><th>M_Kredit</th><th>S_Akhir</th><th class="no-print">X</th></tr></thead><tbody id="ledgerBody"></tbody></table>
+<button class="no-print" onclick="addLedger()">+ Tambah Ledger</button>
+<button class="no-print" onclick="autoLedger()">✨ Auto-Buat Ledger dari Setup (semua LEDGER yang ada di Setup)</button>
+</div>
+
+<div id="p2" class="hide"><p class="small"><b>Script membaca setup dinamis beb:</b> Dia loop <code>for (SETUP.length)</code>, bukan fix 999. Jadi mau setup panjang/pendek, tetap kebaca semua. PRS dicari dari KETERANGAN = TOTAL SALES, bukan angka fix.</p><pre id="scriptView"></pre><button class="no-print" onclick="jalankan()">▶ JALANKAN SCRIPT → Laporan</button></div>
+<div id="p3" class="hide"><div id="laporan">Belum dijalankan beb.</div><div class="no-print"><button onclick="window.print()">🖨️ Print</button><button onclick="downloadTxt()">⬇ Download rugilaba.txt</button><button onclick="show(1)">← Setup</button></div></div>
+</div>
+<script>
+let SETUP=[
+{BRS:1,KET:"MUSEUM PURI LUKISAN",T:"J",LEDGER:"",A:"",B:"",C:"",PRS:"",K:"",LH:0,CH:"",KD:0,SPC:0},
+{BRS:2,KET:"PROFIT & LOSS STATEMENT",T:"J",LEDGER:"",A:"",B:"",C:"",PRS:"",K:"",LH:0,CH:"",KD:0,SPC:0},
+{BRS:3,KET:"REVENUE",T:"J",LEDGER:"",A:"",B:"",C:"",PRS:"",K:"",LH:0,CH:"",KD:0,SPC:0},
+{BRS:4,KET:"Entrance Fee",T:"L",LEDGER:"51101",A:"+",B:"",C:"",PRS:"TOTAL",K:"",LH:0,CH:"K",KD:0,SPC:0},
+{BRS:5,KET:"TOTAL SALES",T:"T",LEDGER:"",A:"+",B:"",C:"",PRS:"TOTAL",K:"",LH:0,CH:"",KD:1,SPC:0},
+{BRS:6,KET:"Entrance Fee",T:"L",LEDGER:"52201",A:"-",B:"",C:"",PRS:"TOTAL",K:"",LH:0,CH:"K",KD:0,SPC:0},
+{BRS:7,KET:"TOTAL COST",T:"T",LEDGER:"",A:"+",B:"",C:"",PRS:"TOTAL",K:"",LH:0,CH:"",KD:1,SPC:0},
+{BRS:8,KET:"NET PROFIT OR LOSS",T:"T",LEDGER:"",A:"+",B:"",C:"",PRS:"TOTAL",K:"",LH:0,CH:"",KD:1,SPC:0},
+];
+let LEDGER=[{KODE:"51101",GOL:"P",DEBET:0,KREDIT:26480000,AKHIR:51950000},{KODE:"52201",GOL:"B",DEBET:1067850,KREDIT:0,AKHIR:2022300}];
+function show(n){[1,2,3].forEach(i=>{document.getElementById('p'+i).classList.toggle('hide',i!==n);document.getElementById('b'+i).classList.toggle('on',i===n);});}
+function renumber(){SETUP.forEach((r,i)=>r.BRS=i+1);renderSetup();}
+function renderSetup(){
+ let q=(document.getElementById('cari')?.value||"").toLowerCase(), ft=document.getElementById('filterT')?.value||"";
+ document.getElementById('infoJml').textContent="Total baris setup: "+SETUP.length+" baris | COA (L): "+SETUP.filter(x=>x.T==="L").length;
+ document.getElementById('setupBody').innerHTML=SETUP.map((r,i)=>{
+  if(q && !(r.KET.toLowerCase().includes(q)||r.LEDGER.toLowerCase().includes(q))) return "";
+  if(ft && r.T!==ft) return "";
+  return `<tr><td>${r.BRS}</td><td><input type="number" value="${r.SPC}" onchange="SETUP[${i}].SPC=+this.value"></td><td><input class="kiri" value="${r.KET}" onchange="SETUP[${i}].KET=this.value"></td><td><input value="${r.T}" onchange="SETUP[${i}].T=this.value.toUpperCase();renderSetup()"></td><td><input value="${r.LEDGER}" onchange="SETUP[${i}].LEDGER=this.value"></td><td><input value="${r.A}" onchange="SETUP[${i}].A=this.value"></td><td><input value="${r.B}" onchange="SETUP[${i}].B=this.value"></td><td><input value="${r.C}" onchange="SETUP[${i}].C=this.value"></td><td><input value="${r.PRS}" onchange="SETUP[${i}].PRS=this.value" placeholder="TOTAL / BRS"></td><td><input value="${r.K}" onchange="SETUP[${i}].K=this.value"></td><td><input type="number" value="${r.LH}" onchange="SETUP[${i}].LH=+this.value"></td><td><input value="${r.CH}" onchange="SETUP[${i}].CH=this.value.toUpperCase()"></td><td><input type="number" value="${r.KD}" onchange="SETUP[${i}].KD=+this.value"></td><td class="no-print"><button onclick="SETUP.splice(${i},1);renumber()">X</button></td></tr>`;}).join('');
+ renderLedger();
+}
+function renderLedger(){document.getElementById('ledgerBody').innerHTML=LEDGER.map((r,i)=>`<tr><td><input value="${r.KODE}" onchange="LEDGER[${i}].KODE=this.value"></td><td><input value="${r.GOL}" onchange="LEDGER[${i}].GOL=this.value.toUpperCase()"></td><td><input type="number" value="${r.DEBET}" onchange="LEDGER[${i}].DEBET=+this.value"></td><td><input type="number" value="${r.KREDIT}" onchange="LEDGER[${i}].KREDIT=+this.value"></td><td><input type="number" value="${r.AKHIR}" onchange="LEDGER[${i}].AKHIR=+this.value"></td><td class="no-print"><button onclick="LEDGER.splice(${i},1);renderLedger()">X</button></td></tr>`).join('');}
+function addRow(){SETUP.push({BRS:SETUP.length+1,SPC:0,KET:"Baris Baru",T:"L",LEDGER:"",A:"+",B:"",C:"",PRS:"TOTAL",K:"",LH:0,CH:"K",KD:0});renderSetup();}
+function addLedger(){LEDGER.push({KODE:"",GOL:"B",DEBET:0,KREDIT:0,AKHIR:0});renderLedger();}
+function autoLedger(){let ada=new Set(LEDGER.map(x=>x.KODE)); SETUP.filter(x=>x.T==="L"&&x.LEDGER&&!ada.has(x.LEDGER)).forEach(x=>LEDGER.push({KODE:x.LEDGER,GOL:"B",DEBET:0,KREDIT:0,AKHIR:0}));renderLedger();alert("Ledger auto-dibuat dari Setup beb, tinggal isi saldonya.");}
+function importPaste(){
+ let txt=document.getElementById('pasteExcel').value.trim(); if(!txt) return alert("Paste dulu beb!");
+ let rows=txt.split("\n").filter(Boolean);
+ // Jika paste banyak baris, SETUP lama ditambah, bukan ditimpa fix
+ rows.forEach(l=>{let p=l.split(/[|\t,;]/).map(x=>x.trim()); if(p.length<2) return; SETUP.push({BRS:SETUP.length+1,SPC:0,KET:p[0]||"",T:(p[1]||"L").toUpperCase(),LEDGER:p[2]||"",A:p[3]||"",B:p[4]||"",C:p[5]||"",PRS:p[6]||"TOTAL",K:"",LH:0,CH:(p[7]||"K").toUpperCase(),KD:+(p[8]||0)});});
+ document.getElementById('pasteExcel').value=""; renumber(); autoLedger(); alert("Berhasil import "+rows.length+" baris beb! Setup sekarang "+SETUP.length+" baris.");
+}
+function exportCSV(){let csv="BRS,SPC,KETERANGAN,T,LEDGER,A,B,C,PRS,K,LH,CH,KD\n"+SETUP.map(r=>[r.BRS,r.SPC,r.KET,r.T,r.LEDGER,r.A,r.B,r.C,r.PRS,r.K,r.LH,r.CH,r.KD].join(",")).join("\n");let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv]));a.download='setup-rugilaba.csv';a.click();}
+function saveSetup(){localStorage.setItem('rugilaba_dinamis',JSON.stringify({SETUP,LEDGER,periode:document.getElementById('periode').value}));alert('Tersimpan beb!');}
+const fmt=n=>{let s=n<0?"("+Math.abs(n).toLocaleString('id-ID',{minimumFractionDigits:2})+")":n.toLocaleString('id-ID',{minimumFractionDigits:2});return s.padStart(18);};
+const pct=(v,p)=>!v||!p?"  0.00%  ":(v/p*100).toFixed(2).padStart(7)+"%  ";
+function jalankan(){
+ let led={}; LEDGER.forEach(x=>led[x.KODE]=x);
+ // PRS dinamis: cari BRS yang KETERANGAN-nya TOTAL SALES (bukan angka fix)
+ let totalBRS=(SETUP.find(x=>x.KET.trim().toUpperCase()==="TOTAL SALES")||{}).BRS;
+ let vals={}, accV=[0,0,0,0], accA=[0,0,0,0];
+ SETUP.forEach(r=>{
+  if(r.T==="L"){
+   let v=0,a=0;
+   if(r.CH==="K"){let x=led[r.LEDGER]; if(x){v=x.GOL==="P"?x.KREDIT-x.DEBET:x.GOL==="B"?x.DEBET-x.KREDIT:0;a=x.AKHIR;}}
+   else{for(let k in led){if(k.startsWith(r.LEDGER)){let x=led[k];v+=x.GOL==="P"?x.KREDIT-x.DEBET:x.DEBET-x.KREDIT;a+=x.AKHIR;}}}
+   vals[r.BRS]={v,a};
+   if(r.A==="+")accV[1]+=v,accA[1]+=a; if(r.A==="-")accV[1]-=v,accA[1]-=a;
+   if(r.B==="+")accV[2]+=v,accA[2]+=a; if(r.B==="-")accV[2]-=v,accA[2]-=a;
+   if(r.C==="+")accV[3]+=v,accA[3]+=a; if(r.C==="-")accV[3]-=v,accA[3]-=a;
+  } else if(r.T==="T"){
+   let kd=r.KD||1,v=accV[kd]||0,a=accA[kd]||0; vals[r.BRS]={v,a}; accV[kd]=0; accA[kd]=0;
+   if(r.A==="+")accV[1]+=v,accA[1]+=a; if(r.A==="-")accV[1]-=v,accA[1]-=a;
+   if(r.B==="+")accV[2]+=v,accA[2]+=a; if(r.B==="-")accV[2]-=v,accA[2]-=a;
+   if(r.C==="+")accV[3]+=v,accA[3]+=a; if(r.C==="-")accV[3]-=v,accA[3]-=a;
+  }
+ });
+ let per=document.getElementById('periode').value, out="";
+ SETUP.forEach(r=>{
+  if(r.T==="J"){out+=r.KET+"\n";}
+  else if(r.T==="P") out+=" ".repeat(30)+(r.K==="="?"================           =================":"----------------           -----------------")+"\n";
+  else if(r.T==="D"){let c="Periode "+per; out+=" ".repeat(Math.floor((84-c.length)/2))+c+"\n";}
+  else if(r.T==="L"||r.T==="T"){
+   // PRS: kalau PRS="TOTAL" pakai totalBRS, kalau PRS angka pakai BRS itu, kalau kosong pakai totalBRS
+   let prsBRS = r.PRS==="TOTAL" ? totalBRS : (+r.PRS||totalBRS);
+   let v=vals[r.BRS]?.v||0,a=vals[r.BRS]?.a||0,pv=vals[prsBRS]?.v||0,pa=vals[prsBRS]?.a||0;
+   out+=r.KET.padEnd(30," ")+fmt(v)+"  "+pct(v,pv)+fmt(a)+"  "+pct(a,pa)+fmt(0)+"  "+"  0.00%  "+fmt(0)+"  "+"  0.00%\n";
+  }
+  else if(r.T==="G") out+=(r.K==="="?"=".repeat(r.KD||80):"-".repeat(r.KD||80))+"\n";
+ });
+ document.getElementById('laporan').textContent=out; show(3);
+}
+function downloadTxt(){let b=new Blob([document.getElementById('laporan').textContent],{type:'text/plain'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rugilaba.txt';a.click();}
+try{let s=JSON.parse(localStorage.getItem('rugilaba_dinamis')); if(s){SETUP=s.SETUP;LEDGER=s.LEDGER;document.getElementById('periode').value=s.periode||"February 2024";}}catch(e){}
+document.getElementById('scriptView').textContent="for (let i=0; i<SETUP.length; i++) { // <- DINAMIS, bukan fix 999\n  r = SETUP[i];\n  if (r.T=='L') { /* hitung dari LEDGER, CH=K 1 kode / CH kosong prefix */ }\n  if (r.T=='T') { v = acc[KD]; acc[KD]=0; }\n  // akumulasi A/B/C, % = v / vals[PRS_BRS] * 100, PRS_BRS dicari dari TOTAL SALES\n}";
+renderSetup();
+</script></body></html>
